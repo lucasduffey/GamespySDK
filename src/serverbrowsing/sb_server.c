@@ -557,10 +557,8 @@ void SBServerParseQR2FullKeysSingle(SBServer server, char* data, int len)
         //count up the number of keys..
         while (*data) {
             dlen = NTSLengthSB(data, len);
-            if (dlen < 0)
+            if (dlen < 0 || dlen > 100)
                 return;     //not all there
-            if (dlen > 100) //key is too long, may cause buffer overrun
-                return;
             nkeys++;
             data += dlen;
             len -= dlen;
@@ -689,6 +687,9 @@ void SBServerParseQR2FullKeysSplit(SBServer server, char* data, int len)
                 }
             } else {
                 char tempkey[128];
+
+                if (dlen > 100)
+                    return;
 
                 // Read first player/team number
                 if (len < 1)
